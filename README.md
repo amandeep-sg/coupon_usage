@@ -52,21 +52,6 @@ Since **CoffeeHouse** is least correlated with other variables, we will fill the
 
 ## Data Transformation
 
-### age transformed to age_range
-
-On carefully observing the **age** variable of type integer, we can see that it the data is collected in the categorical form and not on a integer scale. Hence, used the following mapping and created a new variable **age_range** of type string.
-
-|     age | age_range |
-| ------: | --------: |
-| below21 |  21 minus |
-|      21 |  21 to 25 |
-|      26 |  26 to 30 |
-|      31 |  31 to 35 |
-|      36 |  36 to 40 |
-|      41 |  41 to 45 |
-|      46 |  46 to 50 |
-|  50plus |   50 plus |
-
 ### Occupation transformation
 
 Careful observation of the following table show that occupation was not harmonised. Following mapping table was used to harmonised the occupation
@@ -272,7 +257,7 @@ The observations are as follow
 
 The observations are as follow
 
-- As the number of monthly visit to resturants increase, the coupon acceptance ratio also increases signigicantly
+- As the number of monthly visit to resturants increase, the coupon acceptance ratio also increases signigicantly. A further drill down shows that the acceptance ratio of cupons of category carry away and resturant less than 20 remains fairly consistent, however, the acceptance ratio of other categories increase with increase in visits.
 - People who visit resturanct more then 8 time a month have more than 60% coupon acceptance ratio across all category of coupons
 
 ![Resturant visits per month costing b/w 20 to 50](plots/resturants_bw_20_to_50.png)
@@ -289,3 +274,114 @@ In this section we will analyse the following list of variables
 - expiration
 - distance_to_claim
 - driving_direction
+
+### Destination
+
+The observations are as follow
+
+- Most of the respondents were not travelling to anyplace urgent
+- Coupon acceptance ratio is highest (greater than 60%) for individuals who are not traveling to anyplace urgent.
+- Coupons of Carry Away and resturants <20 are generally popular among all. Carry Away coupons are more popular among those who are travelling back to home.
+
+![Destination](plots/destination.png)
+
+### Passanger
+
+Observations are following
+
+- Coupon acceptance ratio is highest for those traveling with friends. Followed by those who are travelling with partnrs
+- People traveling with friends have show interest in bar based on acceptance ratio. Whereas people travelling with kids do not prefer the bar coupons
+- Carry Away store and Resturant less than 20 coupons are populare among all the groups based on acceptance ratio.
+
+![Passanges](plots/passanger.png)
+
+### Weather
+
+- People travelling in sunny weathe have higher coupon acceptance ration than those travelling in snowy and rainy weather
+- Carry Away store coupons remains the prefered choice, with more than 60% acceptance ratio irrespective of weather
+
+![Weather](plots/weather.png)
+
+### Temperature
+
+- Carry Away store coupons has acceptance ratio above 70% irrespective of temprature.
+- As the temperature increases resturannt coupon acceptance ratio also increases
+
+![Temperature](plots/temperature.png)
+
+### Time
+
+The observations are as follow
+
+- The coupon acceptance ratio is highest at the time of lunch
+- During lunch and dinner time, carry away store and resturant less than 20 coupons are quite popular
+- During breakfast time, coupons of all types except bar coupons have acceptance ratio of more than 60%
+- Early morning and late night travellers tend to preffer carry away store coupons based on the acceptance ratio of more than 60%
+
+![Time](plots/time.png)
+
+### Expiration
+
+The observation are as follow
+
+- The acceptance ratio of coupons expiring is drastically lower for once expiring in 2 hours.
+- Carry away store coupons and resturant less than 20 coupons are relatively popular in comparison to others for different expiry times
+
+![Coupon Expiration](plots/expiration.png)
+
+### Driving Direction
+
+The observations are as follow
+
+- Whether the facility to avail coupon is in same driving direction or opposite, has no impact on the acceptance ratio
+
+![Driving Direction](plots/driving_direction.png)
+
+### Distance To Claim
+
+The observations are as follow
+
+- As the distanc to claim increases, the acceptance ratio of the coupon start to decrease
+- Carry Away store coupon acceptance ratio remains above 70% irrespective of distance to claim.
+
+![Distance to claim](plots/distance_to_claim.png)
+
+## Recommendations based on observations
+
+Well it make sense to run in vehicle coupon distribution program. The overall coupon acceptance ratio is above 50% and can be increased further by following the below recommendations
+
+1. Carry Away store and Resturanct(Costing less than 20 per person) are the most popular coupon categories based on demographics, consumption and situational parameters
+2. The notification of the offers should be shared during breakfast, lunch and dinner time to achieve highest acceptance ratio
+3. The dirving distance between the current location and the place to avail the coupon should be withing 15 mins of driving.
+4. The coupons should have min expiry time of 1 day and should be send to consumers during pleasent weather (suny weather, temperature around 80)
+5. Targedted offering of other coupons like coffee houses, bars etc to the existing customers(who visit atleast once a month) will drive higher acceptance ratio
+
+# Feature selection
+
+We have more than 15 features which decide whether a coupon is accepted or not. But using all the 15 features for building the ML model doesnot make sense. It is computationally heavy and will produce a lot of noise. To build a simple naive bayes modes, we need a reduced set of features and will achieve this by greedy selection.
+
+in greedy selection, we started with 1 variable. Found the single variable that gives the highest mean acceptance ratio. Then, we added a second variable, calculated the new mean acceptance ratios. We keep adding the variable to our set of features as long as the mean acceptance ratio increases. We stop when adding variables doesn't improve the metric.
+
+We created two groups
+
+1. Group 1 features: Restaurant20To50, education, time, destination
+2. Group 2 features: education, time, gender
+
+Note: We removed Restaurant20To50 as in realworld this is hard to track and this led to group 2
+
+The following table show th comparison between the acceptance ratio of the following two sets of features
+
+| labels | Group 1                                   | Group 2                                   |
+| ------ | ----------------------------------------- | ----------------------------------------- |
+| chart  | ![Group 1](plots/acceptance_ratio_g1.png) | ![Group 2](plots/acceptance_ratio_g2.png) |
+| Count  | 185                                       | 60                                        |
+| Mean   | 0.615894                                  | 0.603137                                  |
+| Min    | 0.212121                                  | 0.400576                                  |
+| 25%    | 0.480519                                  | 0.530254                                  |
+| 50%    | 0.613043                                  | 0.603119                                  |
+| 75%    | 0.714286                                  | 0.650744                                  |
+| Max    | 1                                         | 1                                         |
+
+## Actions
+
+Use the above set of features to build a Naive Bayes model and compare the results to see which one functions better
